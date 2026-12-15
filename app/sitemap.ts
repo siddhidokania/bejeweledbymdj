@@ -1,19 +1,15 @@
-import { MetadataRoute } from 'next'
-import { client } from '@/lib/sanity'
+import type { MetadataRoute } from 'next'
+import { client } from '@/sanity/lib/client'
+import { ALL_SLUGS_QUERY } from '@/sanity/lib/queries'
+
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await client.fetch(`*[_type == "product"]{ slug, _updatedAt }`)
-
-  const productUrls = products.map((product: any) => ({
-    url: `https://bejeweled.in/product/${product.slug.current}`,
-    lastModified: new Date(product._updatedAt),
-  }))
-
+  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const products: { slug: string; _updatedAt: string }[] = await client.fetch(ALL_SLUGS_QUERY)
+  const pages = ['', '/shop', '/about', '/contact', '/policies/shipping-returns', '/policies/privacy', '/policies/terms']
   return [
-    { url: 'https://bejeweled.in', lastModified: new Date() },
-    { url: 'https://bejeweled.in/shop', lastModified: new Date() },
-    { url: 'https://bejeweled.in/about', lastModified: new Date() },
-    { url: 'https://bejeweled.in/contact', lastModified: new Date() },
-    ...productUrls,
+    ...pages.map((p) => ({ url: `${base}${p}` })),
+    ...products.map((p) => ({ url: `${base}/product/${p.slug}`, lastModified: p._updatedAt })),
   ]
 }

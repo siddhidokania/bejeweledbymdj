@@ -1,49 +1,23 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
-export default function WhatsAppButton() {
-  const phoneNumber = '918002361934'
-  const message = 'Hi! I had a question about your jewellery 😊'
-  const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
-  const [dismissed, setDismissed] = useState(false)
-
+export default function WhatsAppButton({ phone }: { phone?: string }) {
+  const pathname = usePathname()
+  const digits = phone?.replace(/\D/g, '')
+  if (!digits || pathname?.startsWith('/checkout')) return null
+  const number = digits.length === 10 ? `91${digits}` : digits
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2">
-      
-      {/* Popup pill */}
-      {!dismissed && (
-        <div className="flex items-center gap-2 bg-white text-gray-800 text-sm px-4 py-2 rounded-full shadow-lg border border-gray-100 animate-fade-in">
-          <span className="whitespace-nowrap">Need help? Chat with us</span>
-          <button
-            onClick={() => setDismissed(true)}
-            className="text-gray-400 hover:text-gray-600 transition font-bold leading-none"
-            aria-label="Dismiss"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {/* WhatsApp button */}
-      <Link
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="group bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 relative"
-      >
-        {/* Hover tooltip */}
-        <span className="absolute right-16 bg-white text-gray-800 text-sm px-4 py-2 rounded-full shadow-lg border border-gray-100 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          Need help? Chat with us
-        </span>
-
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.532 5.857L.057 23.215a.75.75 0 00.912.912l5.356-1.474A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.726 9.726 0 01-4.952-1.355l-.355-.211-3.655 1.006 1.006-3.655-.211-.355A9.726 9.726 0 012.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/>
-        </svg>
-      </Link>
-    </div>
+    <a
+      href={`https://wa.me/${number}?text=${encodeURIComponent('Hi BeJeweled! I have a question.')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with us on WhatsApp"
+      className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:scale-105 transition"
+    >
+      <svg viewBox="0 0 32 32" className="w-7 h-7" fill="currentColor" aria-hidden>
+        <path d="M16.04 3C8.86 3 3.04 8.82 3.04 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0 0 16.04 29C23.22 29 29 23.18 29 16S23.22 3 16.04 3zm0 23.6c-2 0-3.96-.54-5.67-1.56l-.4-.24-3.97 1.04 1.06-3.87-.26-.4A10.6 10.6 0 1 1 16.04 26.6zm5.82-7.93c-.32-.16-1.89-.93-2.18-1.04-.29-.1-.5-.16-.72.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.66s1.14 3.08 1.3 3.29c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.45.21 2 .13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z" />
+      </svg>
+    </a>
   )
 }

@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
@@ -13,12 +10,17 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'cdn.sanity.io',
       },
-      {
-        protocol: 'https',
-        hostname: 'img.clerk.com',
-      },
     ],
   },
-} satisfies NextConfig;
+  // Old links from the earlier version of the site
+  async redirects() {
+    return [
+      { source: '/returns', destination: '/policies/shipping-returns', permanent: true },
+      { source: '/sign-in/:path*', destination: '/account/login', permanent: false },
+      { source: '/sign-up/:path*', destination: '/account/login', permanent: false },
+      { source: '/order/:num(BJ-[^/]+)', destination: '/track', permanent: false },
+    ];
+  },
+};
 
 export default nextConfig;

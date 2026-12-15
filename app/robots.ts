@@ -1,12 +1,9 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
+  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/studio/',
-    },
-    sitemap: 'https://bejeweledbymdj.vercel.app/sitemap.xml',
+    rules: { userAgent: '*', allow: '/', disallow: ['/studio', '/api', '/checkout', '/order'] },
+    sitemap: `${base}/sitemap.xml`,
   }
 }

@@ -1,250 +1,70 @@
-<div align="center">
+# BeJeweled — online store
 
-<img src="public/splash.png" alt="BeJeweled Logo" width="250"/>
+Next.js 16 storefront + Sanity (products, orders, admin panel at `/studio`), Razorpay and Cash on Delivery payments, Resend emails, hosted on Vercel.
 
-# BeJeweled — Handcrafted Silver Jewellery
+## How it works
 
-**A full-stack e-commerce platform built with Next.js, Sanity CMS, and Clerk Auth**
+| Who | What | Where |
+| --- | --- | --- |
+| Customer | Browses, adds to cart, checks out (pay online or COD), gets an email | `/`, `/shop`, `/product/…`, `/cart`, `/checkout` |
+| Owner | Adds/edits/deletes products, sets price and stock, sees and ships orders, edits store settings | `/studio` |
+| Site | Takes stock out the moment an order is placed, puts it back if an online payment is abandoned (after 30 min) or the owner cancels | `lib/orders.ts` |
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.0-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
-[![Sanity](https://img.shields.io/badge/Sanity-CMS-f03e2f?style=for-the-badge&logo=sanity)](https://www.sanity.io/)
-[![Clerk](https://img.shields.io/badge/Clerk-Auth-6c47ff?style=for-the-badge&logo=clerk)](https://clerk.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-Deployed-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
+**Stock rules**
+- COD order → stock goes down immediately, order is *Confirmed*.
+- Online order → stock is held while the customer pays. Paid → *Confirmed*. Closed the payment window or didn't pay in 30 minutes → stock comes back and the order is *Cancelled*.
+- Two customers can never buy the same last piece: stock updates are checked against the latest version of the product.
+- Owner restocks by typing the new total in **Stock** and publishing.
+- Owner cancels an order with the **Cancel order & restock** button on the order (refund online payments from the Razorpay dashboard).
 
-[🌐 Live Demo](https://bejeweledbymdj.vercel.app) · [📦 Sanity Studio](https://bejeweledbymdj.vercel.app/studio)
+## Customer features
 
-</div>
+Shop with filters (collection, category, price, in stock) and sorting · search with live suggestions · product carousel with zoom ·
+ring/bangle sizes with stock per size · size guide · wishlist · recently viewed · reviews with star ratings (owner approves) ·
+PIN-code delivery estimate · back-in-stock email alerts · coupons · gift wrap and gift note · Razorpay or Cash on Delivery ·
+order confirmation, shipped and delivered emails · order tracking page · optional account (email code login, order history,
+saved addresses) · WhatsApp chat button · share buttons · SEO (sitemap, product rich results).
 
----
+**Privacy:** orders, reviews, customers, login codes and back-in-stock requests are stored with a dot in their document id
+(`order.…`, `review.…`), which Sanity never serves without a token, so customer details are not publicly readable even though
+the product dataset is public.
 
-## 📖 About
+## Owner guide (admin panel)
 
-BeJeweled is a real-world e-commerce platform for a handcrafted silver jewellery brand. Built from scratch with a focus on performance, SEO, and a seamless shopping experience — from product discovery to order tracking.
+Open `https://YOUR-SITE/studio` and log in with the Sanity account the owner was invited with.
 
-The platform includes a **headless CMS** so non-technical team members can manage products, banners, announcements, and orders without touching any code.
+- **Products → +** to add a product. Fill the name, click *Generate* for the web address, set price, stock, collection, category, at least one photo, then **Publish**.
+- **Low stock** lists products with 2 or fewer pieces.
+- **Orders to pack** lists confirmed orders. When shipped, set status to *Shipped*, add the courier/tracking number, **Publish**.
+- **Sizes**: for rings, bangles etc., add sizes on the product, each with its own stock. The single Stock field hides itself.
+- **Reviews to approve**: open a review, switch on *Show on website*, Publish.
+- **Coupons**: create a code, choose % or ₹ off, optional minimum order, cap, expiry, usage limit, once per customer. *Show in the announcement bar* advertises it at the top of the site.
+- **Back-in-stock requests**: customers waiting for a sold-out piece. They are emailed automatically when you restock.
+- **Store settings**: owner email (gets a copy of every order), contact details shown on the site, shipping fee, free-shipping threshold, COD on/off, COD fee and limit, announcement bar.
+- To delete a product: open it → ⋯ menu → Delete. Past orders keep their own copy of the name and price.
 
----
-
-## ✨ Features
-
-### 🛍️ Shopping Experience
-- Product catalog with **gender + category filters**
-- **Real-time search** with autocomplete suggestions and typo tolerance
-- Product image gallery with **thumbnail navigation**
-- **Discount pricing** — strikethrough MRP, % off badges
-- Related products on every product page
-- Fully **responsive** — mobile first design
-
-### 🛒 Cart & Checkout
-- Persistent cart (survives page refresh via localStorage)
-- Cart item count badge on navbar
-- Full checkout flow with Indian address form
-- **Cash on Delivery** support
-- **Razorpay** integration ready (online payments)
-- Free shipping logic (above ₹999)
-
-### 👤 Auth & Accounts
-- Email OTP authentication via **Clerk**
-- Protected account page
-- **Pre-filled checkout** for logged-in users
-- Order history with live status
-
-### 📦 Order Management
-- Unique order numbers (BJ-1001, BJ-1002...)
-- Full order tracking page — Processing → Packed → Shipped → Delivered
-- Tracking number + courier info support
-- Order confirmation emails via **Resend**
-
-### 🎛️ Content Management (Sanity Studio)
-- Add/edit/delete products with images, pricing, stock
-- Manage **homepage banners** (sale announcements, new collections)
-- **Announcement bar** (free shipping offers etc.)
-- View and manage all orders
-- Approve/reject product reviews
-- Non-technical friendly dashboard
-
-### 🔍 SEO & Performance
-- Dynamic **sitemap.xml** and **robots.txt**
-- Open Graph meta tags for social sharing
-- Google Search Console verified
-- Server-side rendering for all product pages
-- Optimized images via Next.js Image
-
----
-
-## 🏗️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 16 (App Router, Turbopack) |
-| **Language** | TypeScript |
-| **Styling** | Tailwind CSS |
-| **CMS** | Sanity (headless) |
-| **Auth** | Clerk (email OTP) |
-| **Email** | Resend |
-| **Payments** | Razorpay (integration ready) |
-| **Deployment** | Vercel |
-| **Version Control** | GitHub |
-
----
-
-## 🗂️ Project Structure
-bejeweled/
-├── app/                    # Next.js App Router pages
-│   ├── shop/               # Product catalog with filters
-│   ├── product/[slug]/     # Dynamic product pages
-│   ├── cart/               # Shopping cart
-│   ├── checkout/           # Checkout flow
-│   ├── order/[orderNumber] # Order status tracking
-│   ├── account/            # User account + order history
-│   ├── studio/             # Embedded Sanity Studio
-│   └── api/                # API routes (search, orders, contact, reviews)
-├── components/             # Reusable React components
-│   ├── Navbar.tsx          # Search, auth, cart badge
-│   ├── HeroBanner.tsx      # CMS-driven banner slider
-│   ├── ProductCard.tsx     # Product card with discounts
-│   ├── SearchBar.tsx       # Autocomplete search
-│   └── ...
-├── lib/
-│   ├── sanity.ts           # Sanity client
-│   ├── cartContext.tsx     # Global cart state
-│   └── generateOrderNumber.ts
-├── sanity/schemas/         # CMS content models
-│   ├── product.ts
-│   ├── order.ts
-│   ├── banner.ts
-│   ├── announcement.ts
-│   └── review.ts
-└── middleware.ts           # Clerk auth middleware
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+
-- Sanity account
-- Clerk account
-- Resend account
-
-### Installation
+## Developer setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/siddhidokania/bejeweledbymdj.git
-cd bejeweledbymdj
-
-# Install dependencies
 npm install
-
-# Set up environment variables
-cp .env.example .env.local
-# Fill in your keys (see Environment Variables section)
-
-# Start development server
-npm run dev
+cp .env.example .env.local   # then fill the values
+npm run dev                  # http://localhost:3000 and http://localhost:3000/studio
 ```
 
-### Environment Variables
+## Launch checklist
 
-```env
-# Sanity
-NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id
-NEXT_PUBLIC_SANITY_DATASET=production
-SANITY_WRITE_TOKEN=your_write_token
+1. **Sanity**: create an *Editor* API token → `SANITY_API_WRITE_TOKEN`. In sanity.io/manage → API → CORS origins, add the live site URL (with credentials allowed) so `/studio` works there. Invite the owner under Members.
+   Add a webhook (API → Webhooks → Create): URL `https://YOUR-SITE/api/sanity/webhook`, dataset `production`, trigger on Create + Update,
+   filter `_type in ["order", "product", "review", "coupon", "siteSettings"]`, HTTP method POST, add header `x-webhook-secret` = your `SANITY_WEBHOOK_SECRET`.
+2. **Vercel**: import the GitHub repo, add every variable from `.env.example`, deploy. Add the domain under Settings → Domains.
+3. **Domain**: buy one (e.g. `bejeweled.in`). Point it to Vercel.
+4. **Resend**: add and verify the domain (DNS records), then set `EMAIL_FROM` to an address on it.
+5. **Razorpay**: complete KYC, switch to live keys, add the webhook (see `.env.example`).
+6. Fill **Store settings** in the admin panel; give every product a stock number.
+7. Place one test order of each kind (COD and online with Razorpay test mode) and check the emails and stock.
 
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_publishable_key
-CLERK_SECRET_KEY=your_secret_key
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/account
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/account
+## Monthly maintenance
 
-# Resend
-RESEND_API_KEY=your_resend_key
-```
-
----
-
-## 🔄 How It Works
-
-### Product Management Flow
-Sister adds product in Sanity Studio
-↓
-Sanity webhook fires
-↓
-Vercel auto-redeploys
-↓
-Product live on website in ~2 minutes
-
-### Order Flow
-Customer adds to cart
-↓
-Checkout (pre-filled if logged in)
-↓
-Order created in Sanity (BJ-1001)
-↓
-Email confirmation sent
-↓
-Sister updates status in Sanity Studio
-↓
-Customer tracks order at /order/BJ-1001
-
----
-
-## 📸 Screenshots
-
-> Home Page
-![Home](screenshots/home.png)
-
-> Shop Page with Filters
-![Shop](screenshots/shop.png)
-
-> Product Detail Page
-![Product](screenshots/product.png)
-
-> Checkout Page
-![Checkout](screenshots/checkout.png)
-
-> Order Status Page
-![Order](screenshots/order.png)
-
-> Sanity Studio Dashboard
-![Studio](screenshots/studio.png)
-
----
-
-## 🌐 Live Demo
-
-**Website:** https://bejeweledbymdj.vercel.app
-
-**Test the full flow:**
-1. Browse products at `/shop`
-2. Add items to cart
-3. Sign up / log in
-4. Complete checkout (use COD)
-5. Track your order at `/order/BJ-1001`
-
----
-
-## 👩‍💻 Author
-
-**Siddhi Dokania**
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat&logo=linkedin)](https://linkedin.com/in/siddhidokania)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-black?style=flat&logo=github)](https://github.com/siddhidokania)
-
----
-
-## 📄 License
-
-This is a private commercial project. All rights reserved.
-
----
-
-<div align="center">
-Built with ❤️ for BeJeweled by Meghdoot Jewellers
-</div>
+- `npm outdated` and update Next.js / Sanity patch versions, then `npm run build`.
+- Check Vercel logs for `[checkout]`, `[verify]`, `[webhook]`, `[email]` errors.
+- Look for orders in *Needs attention* in the admin panel.

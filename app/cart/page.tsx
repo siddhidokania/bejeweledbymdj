@@ -1,104 +1,83 @@
 'use client'
 
-import { useCart } from '@/lib/cartContext'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useCart } from '@/lib/cart'
+import { formatINR } from '@/lib/format'
+import RecentlyViewed from '@/components/RecentlyViewed'
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, totalPrice, totalItems, clearCart } = useCart()
+  const { items, subtotal, count, setQuantity, remove, ready } = useCart()
+
+  if (!ready) return <div className="min-h-[60vh]" />
 
   if (items.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <p className="text-4xl mb-4">🛍️</p>
-        <h1 className="text-3xl font-serif text-gray-900 mb-4">Your Cart is Empty</h1>
-        <p className="text-gray-400 mb-8">Looks like you haven't added anything yet.</p>
-        <Link href="/shop" className="bg-gray-900 text-white px-8 py-3 text-sm tracking-widest hover:bg-gray-700 transition">
-          SHOP NOW
-        </Link>
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div className="max-w-xl mx-auto py-28 text-center">
+          <p className="font-serif text-6xl text-stone-300 mb-6">✦</p>
+          <h1 className="text-4xl md:text-5xl font-serif font-light mb-4">Your bag is empty</h1>
+          <p className="text-stone-500 mb-10">Find a piece that feels like you.</p>
+          <Link href="/shop" className="bg-stone-900 text-white px-10 py-4 text-[11px] tracking-[0.3em]">DISCOVER JEWELLERY</Link>
+        </div>
+        <RecentlyViewed />
       </div>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-16">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-serif text-gray-900">Your Cart</h1>
-        <p className="text-gray-400 mt-2">{totalItems} {totalItems === 1 ? 'item' : 'items'}</p>
-      </div>
-
-      <div className="flex flex-col gap-6 mb-12">
-        {items.map((item) => (
-          <div key={item._id} className="flex items-center gap-4 border-b border-gray-100 pb-6">
-            {/* Image */}
-            <Link href={`/product/${item.slug}`}>
-              <div className="w-24 h-24 bg-gray-100 overflow-hidden flex-shrink-0">
-                {item.image && (
-                  <Image src={item.image} alt={item.name} width={200} height={200} className="w-full h-full object-cover" />
-                )}
-              </div>
-            </Link>
-
-            {/* Details */}
-            <div className="flex-1">
-              <Link href={`/product/${item.slug}`}>
-                <h3 className="text-sm font-medium text-gray-900 hover:underline">{item.name}</h3>
+    <div className="max-w-6xl mx-auto px-4 md:px-8 py-14">
+      <h1 className="text-4xl md:text-5xl font-serif font-light mb-2 text-center">Your Bag</h1>
+      <p className="text-sm text-stone-500 text-center mb-12">{count} {count === 1 ? 'piece' : 'pieces'}</p>
+      <div className="grid lg:grid-cols-[1fr_360px] gap-12">
+        <ul className="divide-y divide-stone-200 border-y border-stone-200">
+          {items.map((item) => (
+            <li key={item.key} className="flex gap-5 py-6">
+              <Link href={`/product/${item.slug}`} className="relative w-24 h-32 md:w-28 md:h-36 shrink-0 bg-stone-100">
+                {item.image && <Image src={item.image} alt={item.name} fill sizes="112px" className="object-cover" />}
               </Link>
-              <p className="text-sm text-gray-500 mt-1">₹{item.price.toLocaleString('en-IN')}</p>
-
-              {/* Quantity */}
-              <div className="flex items-center gap-3 mt-3">
-                <button
-                  onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                  className="w-8 h-8 border border-gray-200 flex items-center justify-center text-gray-600 hover:border-gray-900 transition"
-                >
-                  −
-                </button>
-                <span className="text-sm w-6 text-center">{item.quantity}</span>
-                <button
-                  onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                  className="w-8 h-8 border border-gray-200 flex items-center justify-center text-gray-600 hover:border-gray-900 transition"
-                >
-                  +
-                </button>
+              <div className="flex-1 min-w-0 flex flex-col">
+                <div className="flex justify-between gap-4">
+                  <div>
+                    <Link href={`/product/${item.slug}`} className="block text-[15px] hover:underline underline-offset-4">{item.name}</Link>
+                    {item.size && <p className="text-xs text-stone-500 mt-1">Size {item.size}</p>}
+                    <p className="text-sm text-stone-500 mt-1">{formatINR(item.price)}</p>
+                  </div>
+                  <p className="text-[15px]">{formatINR(item.price * item.quantity)}</p>
+                </div>
+                <div className="flex items-center gap-5 mt-auto pt-4">
+                  <div className="flex items-center border border-stone-300 text-sm">
+                    <button className="px-3 py-1.5" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label="Decrease quantity">−</button>
+                    <span className="w-6 text-center">{item.quantity}</span>
+                    <button
+                      className="px-3 py-1.5 disabled:text-stone-300"
+                      disabled={item.quantity >= item.maxQuantity}
+                      onClick={() => setQuantity(item.key, item.quantity + 1)}
+                      aria-label="Increase quantity"
+                    >+</button>
+                  </div>
+                  <button className="text-xs tracking-[0.15em] text-stone-400 hover:text-stone-900" onClick={() => remove(item.key)}>REMOVE</button>
+                </div>
+                {item.quantity >= item.maxQuantity && <p className="text-xs text-amber-700 mt-2">That&apos;s all we have in stock.</p>}
               </div>
-            </div>
+            </li>
+          ))}
+        </ul>
 
-            {/* Item Total + Remove */}
-            <div className="text-right">
-              <p className="text-sm font-medium text-gray-900">₹{(item.price * item.quantity).toLocaleString('en-IN')}</p>
-              <button
-                onClick={() => removeItem(item._id)}
-                className="text-xs text-red-400 hover:text-red-600 mt-2 transition"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Order Summary */}
-      <div className="bg-gray-50 p-6">
-        <div className="flex justify-between mb-3">
-          <p className="text-sm text-gray-600">Subtotal ({totalItems} items)</p>
-          <p className="text-sm font-medium">₹{totalPrice.toLocaleString('en-IN')}</p>
-        </div>
-        <div className="flex justify-between mb-6">
-          <p className="text-sm text-gray-600">Shipping</p>
-          <p className="text-sm text-green-600">Free</p>
-        </div>
-        <div className="flex justify-between border-t border-gray-200 pt-4 mb-6">
-          <p className="font-medium">Total</p>
-          <p className="font-medium">₹{totalPrice.toLocaleString('en-IN')}</p>
-        </div>
-
-        <Link href="/checkout" className="w-full bg-gray-900 text-white py-4 text-sm tracking-widest hover:bg-gray-700 transition mb-3 block text-center">
-          PROCEED TO CHECKOUT
-        </Link>
-        <button onClick={clearCart} className="w-full border border-gray-200 py-3 text-sm text-gray-500 hover:border-gray-900 transition">
-          Clear Cart
-        </button>
+        <aside className="bg-stone-50 p-8 h-fit lg:sticky lg:top-28">
+          <h2 className="text-[11px] tracking-[0.3em] uppercase text-stone-500 mb-6">Summary</h2>
+          <div className="flex justify-between text-sm mb-2"><span className="text-stone-500">Subtotal</span><span>{formatINR(subtotal)}</span></div>
+          <p className="text-xs text-stone-500 mb-6">Shipping, coupons and gift wrap at checkout.</p>
+          <Link href="/checkout" className="block text-center bg-stone-900 text-white py-4 text-[11px] tracking-[0.3em] hover:bg-stone-700 transition">
+            CHECKOUT · {formatINR(subtotal)}
+          </Link>
+          <Link href="/shop" className="block text-center text-xs text-stone-500 underline underline-offset-4 mt-4">Continue shopping</Link>
+          <ul className="mt-8 pt-6 border-t border-stone-200 space-y-2 text-xs text-stone-500">
+            <li>🔒 Secure checkout with Razorpay</li>
+            <li>✦ Cash on Delivery available</li>
+            <li>❀ Gift wrapping at checkout</li>
+          </ul>
+        </aside>
       </div>
     </div>
   )

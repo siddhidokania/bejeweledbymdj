@@ -1,76 +1,96 @@
-export interface Product {
-  _id: string
-  name: string
-  badge?: string
-  slug: { current: string }
-  price: number
-  originalPrice?: number
-  weight: number
-  gender: 'men' | 'women'
-  subcategory: string
-  images: any[]
-  description: string
-  inStock: boolean
-  stock?: number
-  featured: boolean
+import type { SanityImageSource } from '@sanity/image-url'
+
+export type Gender = 'men' | 'women' | 'unisex'
+
+export interface SizeOption {
+  _key: string
+  size: string
+  stock: number
 }
 
-export interface Banner {
+/** Product as shown on cards (shop, home page, search). */
+export interface ProductCardData {
   _id: string
-  title: string
-  subtitle?: string
-  image: any
-  buttonText?: string
-  buttonLink?: string
-  active: boolean
-  order: number
+  name: string
+  slug: string
+  price: number
+  originalPrice?: number | null
+  badge?: 'new' | 'bestseller' | 'limited' | 'staffpick' | null
+  /** Total pieces available (sum of all sizes for sized products). */
+  stock: number
+  gender: Gender
+  subcategory: string
+  image?: SanityImageSource | null
+  hoverImage?: SanityImageSource | null
+  rating?: number | null
+  reviewCount?: number
+  _createdAt?: string
+}
+
+/** Full product for the product page. */
+export interface Product extends Omit<ProductCardData, 'image' | 'hoverImage'> {
+  weight?: number
+  images?: (SanityImageSource & { _key: string })[]
+  description?: string
+  sizes?: SizeOption[] | null
+  care?: string
 }
 
 export interface Review {
   _id: string
-  reviewerName: string
+  name: string
   rating: number
-  comment?: string
-  approved: boolean
+  title?: string
+  body: string
+  verified?: boolean
   createdAt: string
 }
 
-export interface OrderItem {
-  product: { _ref: string }
-  productName: string
+export interface SiteSettings {
+  ownerEmail?: string
+  contactEmail?: string
+  phone?: string
+  instagram?: string
+  address?: string
+  shippingFee?: number
+  freeShippingAbove?: number
+  codEnabled?: boolean
+  codFee?: number
+  codMaxOrder?: number
+  giftWrapFee?: number
+  deliveryMinDays?: number
+  deliveryMaxDays?: number
+  announcement?: string
+  heroImages?: (SanityImageSource & { _key: string })[]
+  heroHeading?: string
+  heroSubheading?: string
+  storyImage?: SanityImageSource
+}
+
+export interface CartItem {
+  /** productId, or productId:sizeKey for sized products */
+  key: string
+  productId: string
+  sizeKey?: string
+  size?: string
+  slug: string
+  name: string
+  price: number
+  image?: string
   quantity: number
-  priceAtOrder: number
+  maxQuantity: number
 }
 
-export interface Order {
-  _id: string
-  orderNumber: string
-  createdAt: string
-  customer: {
-    name: string
-    email: string
-    phone: string
-  }
-  shippingAddress: {
-    line1: string
-    line2?: string
-    city: string
-    state: string
-    pincode: string
-  }
-  items: OrderItem[]
-  subtotal: number
+export interface SavedProduct {
+  productId: string
+  slug: string
+  name: string
+  price: number
+  image?: string
+}
+
+export interface AppliedCoupon {
+  code: string
   discount: number
-  couponCode?: string
-  totalAmount: number
-  paymentMethod: 'razorpay' | 'cod'
-  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded'
-  razorpayOrderId?: string
-  razorpayPaymentId?: string
-  orderStatus: 'processing' | 'packed' | 'shipped' | 'delivered' | 'cancelled'
-  trackingNumber?: string
-  courierName?: string
-  trackingUrl?: string
-  deliveryNotes?: string
-  internalNotes?: string
+  description: string
 }
