@@ -10,12 +10,28 @@ import {
   parseCheckoutInput,
   releaseStock,
 } from '@/lib/orders'
+import { clientIp, rateLimit, tooMany } from '@/lib/rateLimit'
 import { createRazorpayOrder, razorpayConfigured } from '@/lib/razorpay'
 
 export async function POST(req: Request) {
   try {
     assertWriteToken()
+    if (!(await rateLimit('checkout', clientIp(req), 10, 60 * 60_000))) {
+      return tooMany('Too many orders from this connection. Please wait a while, or contact us on WhatsApp.')
+    }
     const input = parseCheckoutInput(await req.json().catch(() => null))
+    if (input.paymentMethod === 'cod') {
+      // Stops fake Cash on Delivery orders tying up stock: at most 3 unshipped COD orders
+      // per phone number or email in a day.
+      const open: number = await writeClient.fetch(
+        `count(*[_type == "order" && paymentMethod == "cod" && status == "confirmed" && createdAt > $since &&
+          (customer.phone == $phone || customer.email == $email)])`,
+        { since: new Date(Date.now() - 86_400_000).toISOString(), phone: input.customer.phone, email: input.customer.email },
+      )
+      if (open >= 3) {
+        throw new CheckoutError('You already have several Cash on Delivery orders waiting to ship. Please pay online, or contact us to add to an order.', 429)
+      }
+    }
     if (input.paymentMethod === 'razorpay' && !razorpayConfigured()) {
       throw new CheckoutError('Online payment is not set up yet. Please choose Cash on Delivery.')
     }

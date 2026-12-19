@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { expireStaleOrders, getFreshSettings } from '@/lib/orders'
+import { writeClient } from '@/sanity/lib/writeClient'
 import { processOrderStatusEmails, processStockAlerts } from '@/lib/notifications'
 
 /**
@@ -15,5 +16,11 @@ export async function GET(req: Request) {
   const settings = await getFreshSettings()
   const statusEmails = await processOrderStatusEmails(settings)
   const stockEmails = await processStockAlerts(settings)
-  return NextResponse.json({ released, statusEmails, stockEmails })
+  // Tidy up old spam-limit counters and used login codes.
+  const old = new Date(Date.now() - 2 * 86_400_000).toISOString()
+  const cleaned = await writeClient
+    .delete({ query: `*[(_type == "rateLimit" && windowStart < $old) || (_type == "loginCode" && expiresAt < $old)][0...500]`, params: { old } })
+    .then(() => true)
+    .catch((e) => (console.error('[cron] cleanup failed', e), false))
+  return NextResponse.json({ released, statusEmails, stockEmails, cleaned })
 }

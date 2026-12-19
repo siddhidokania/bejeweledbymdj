@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const sent = await processStockAlerts(settings, doc._id)
     return NextResponse.json({ ok: true, sent })
   }
-  if (doc._type === 'review' || doc._type === 'siteSettings' || doc._type === 'coupon') {
+  if (['review', 'siteSettings', 'coupon', 'banner', 'announcement'].includes(doc._type ?? '')) {
     refreshStorefront([])
   }
   return NextResponse.json({ ok: true })

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { writeClient } from '@/sanity/lib/writeClient'
+import { clientIp, rateLimit, tooMany } from '@/lib/rateLimit'
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Please fill in your name, a rating and at least a sentence.' }, { status: 400 })
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ error: 'Please enter a valid email.' }, { status: 400 })
+
+  if (!(await rateLimit('review', clientIp(req), 10, 24 * 60 * 60_000))) return tooMany()
 
   const exists: number = await writeClient.fetch(`count(*[_type == "product" && _id == $id])`, { id: productId })
   if (!exists) return NextResponse.json({ error: 'Unknown product.' }, { status: 400 })

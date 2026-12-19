@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import { writeClient } from '@/sanity/lib/writeClient'
 import { emailHash, hashCode } from '@/lib/auth'
 import { sendLoginCode } from '@/lib/email'
+import { clientIp, rateLimit, tooMany } from '@/lib/rateLimit'
 
 const WINDOW_MS = 60 * 60 * 1000
 const MAX_PER_WINDOW = 5
@@ -11,6 +12,8 @@ export async function POST(req: Request) {
   const { email: raw } = (await req.json().catch(() => ({}))) as { email?: string }
   const email = String(raw ?? '').trim().toLowerCase().slice(0, 200)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ error: 'Please enter a valid email.' }, { status: 400 })
+
+  if (!(await rateLimit('login-code', clientIp(req), 10, 60 * 60_000))) return tooMany()
 
   const id = `loginCode.${emailHash(email)}`
   const existing: { windowStart?: string; sentCount?: number } | null = await writeClient.fetch(`*[_id == $id][0]{windowStart, sentCount}`, { id })
